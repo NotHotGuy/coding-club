@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coding Club — VT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #B8A36B;
+    --gold-dim: #d4c08a;
+    --gold-bg: rgba(184,163,107,0.07);
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --border: rgba(255,255,255,0.09);
+    --border-gold: rgba(184,163,107,0.22);
+    --text: #f0ece0;
+    --muted: #6e6a62;
+    --muted2: #4a4742;
+    --green: #2d7a4f;
+    --green-bg: rgba(45,122,79,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 0.5px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(13,13,13,0.7);
+    z-index: 100;
+  }
+  .nav-logo {
+    font-size: 11px; color: var(--gold); letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .nav-right {
+    font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+  }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 120px 40px 80px;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px; color: var(--muted); letter-spacing: 0.16em;
+    text-transform: uppercase; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 0.5px; background: var(--muted); }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 400;
+    line-height: 1.08;
+    color: var(--text);
+    margin-bottom: 12px;
+    opacity: 0; animation: fadeUp 0.7s ease 0.2s forwards;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 13px; color: var(--muted);
+    max-width: 440px; line-height: 1.9;
+    margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.7s ease 0.35s forwards;
+  }
+
+  .hero-cta {
+    display: flex; align-items: center; gap: 16px;
+    opacity: 0; animation: fadeUp 0.7s ease 0.45s forwards;
+  }
+  .btn-primary {
+    display: inline-block;
+    background: var(--gold);
+    color: #0d0d0d;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 14px 28px;
+    border: none; cursor: pointer;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-ghost {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  .hero-stats {
+    display: flex; gap: 40px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 0.5px solid var(--border);
+    width: 100%;
+    opacity: 0; animation: fadeUp 0.7s ease 0.55s forwards;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; color: var(--gold); margin-bottom: 4px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── DIVIDER LINE ── */
+  .section-line {
+    width: 40px; height: 0.5px; background: var(--gold);
+    margin: 0 auto 40px;
+  }
+
+  /* ── PROBLEM ── */
+  .problem {
+    padding: 100px 40px;
+    max-width: 900px; margin: 0 auto;
+    border-top: 0.5px solid var(--border);
+  }
+  .section-label {
+    font-size: 9px; color: var(--muted); letter-spacing: 0.18em;
+    text-transform: uppercase; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    align-items: start;
+  }
+  .problem-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 3.5vw, 36px);
+    font-weight: 400; line-height: 1.25; color: var(--text);
+  }
+  .problem-headline em { font-style: italic; color: var(--gold); }
+
+  .problem-body { font-size: 12px; color: var(--muted); line-height: 1.95; }
+
+  .blockquote {
+    border-left: 2px solid var(--gold);
+    padding: 14px 18px;
+    margin: 24px 0;
+    background: var(--gold-bg);
+    border-radius: 0 2px 2px 0;
+  }
+  .blockquote p { font-size: 13px; color: var(--text); font-style: italic; line-height: 1.7; }
+  .blockquote cite { font-size: 10px; color: var(--muted); display: block; margin-top: 6px; font-style: normal; }
+
+  /* ── WHY IT WORKS ── */
+  .why {
+    padding: 100px 40px;
+    max-width: 900px; margin: 0 auto;
+    border-top: 0.5px solid var(--border);
+  }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); border: 0.5px solid var(--border); border-radius: 3px; overflow: hidden; }
+  .why-card {
+    padding: 28px 24px;
+    background: var(--bg);
+    transition: background 0.2s;
+  }
+  .why-card:hover { background: var(--surface); }
+  .why-num { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--muted2); margin-bottom: 14px; }
+  .why-title { font-size: 12px; color: var(--gold-dim); margin-bottom: 8px; letter-spacing: 0.04em; }
+  .why-desc { font-size: 11px; color: var(--muted); line-height: 1.85; }
+
+  /* ── WHAT TO EXPECT ── */
+  .expect {
+    padding: 100px 40px;
+    max-width: 900px; margin: 0 auto;
+    border-top: 0.5px solid var(--border);
+  }
+  .expect-row {
+    display: grid; grid-template-columns: 60px 1fr;
+    gap: 0 24px; align-items: start;
+    padding: 24px 0;
+    border-bottom: 0.5px solid var(--border);
+    position: relative;
+  }
+  .expect-row:last-child { border-bottom: none; }
+  .expect-time { font-size: 11px; color: var(--gold); padding-top: 2px; }
+  .expect-content {}
+  .expect-title { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .expect-desc { font-size: 11px; color: var(--muted); line-height: 1.8; }
+
+  /* ── SIGNUP ── */
+  .signup {
+    padding: 100px 40px;
+    max-width: 900px; margin: 0 auto;
+    border-top: 0.5px solid var(--border);
+    text-align: center;
+  }
+  .signup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400; line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .signup-title em { font-style: italic; color: var(--gold); }
+  .signup-sub { font-size: 12px; color: var(--muted); margin-bottom: 40px; max-width: 380px; margin-left: auto; margin-right: auto; }
+
+  .form-wrap {
+    display: flex; gap: 0; max-width: 440px; margin: 0 auto 16px;
+    border: 0.5px solid var(--border-gold);
+    border-radius: 2px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .form-wrap:focus-within { border-color: var(--gold); }
+  .form-wrap input {
+    flex: 1;
+    background: var(--surface);
+    border: none; outline: none;
+    padding: 14px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--text);
+    letter-spacing: 0.04em;
+  }
+  .form-wrap input::placeholder { color: var(--muted); }
+  .form-wrap button {
+    background: var(--gold);
+    color: #0d0d0d;
+    border: none; cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 14px 22px;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .form-wrap button:hover { opacity: 0.85; }
+
+  .form-note { font-size: 10px; color: var(--muted2); letter-spacing: 0.05em; }
+
+  .success-msg {
+    display: none;
+    background: var(--green-bg);
+    border: 0.5px solid rgba(45,122,79,0.35);
+    border-radius: 2px;
+    padding: 14px 20px;
+    font-size: 12px; color: #5fcf8a;
+    max-width: 440px; margin: 16px auto 0;
+  }
+
+  /* ── TRUST ── */
+  .trust {
+    display: flex; justify-content: center; gap: 40px;
+    padding: 60px 40px;
+    border-top: 0.5px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .trust-item { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .trust-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 24px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; color: var(--muted2); letter-spacing: 0.08em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── CURSOR DOT ── */
+  .cursor {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 640px) {
+    nav { padding: 16px 20px; }
+    .hero, .problem, .why, .expect, .signup { padding-left: 20px; padding-right: 20px; }
+    .problem-grid { grid-template-columns: 1fr; gap: 24px; }
+    .why-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-wrap: wrap; gap: 24px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">The Coding Club · VT</div>
+  <div class="nav-right">Virginia Tech · Free · Open to All</div>
+</nav>
+
+<!-- HERO -->
+<section>
+<div class="hero">
+  <div class="hero-eyebrow">Zero-to-Hero Workshop Series</div>
+  <h1 class="hero-title">
+    You don't need to be<br>
+    a CS major to <em>build<br>something real.</em>
+  </h1>
+  <p class="hero-sub">
+    A free, 60-minute coding workshop for non-CS students at Virginia Tech.
+    No prerequisites. No judgment. You arrive curious — you leave with something working.
+  </p>
+  <div class="hero-cta">
+    <a href="#signup" class="btn-primary">Reserve my spot</a>
+    <a href="#what" class="btn-ghost">See what to expect →</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">60</div>
+      <div class="stat-label">Minutes, hard cap</div>
+    </div>
+    <div>
+      <div class="stat-num">$0</div>
+      <div class="stat-label">Always free</div>
+    </div>
+    <div>
+      <div class="stat-num">0</div>
+      <div class="stat-label">Prerequisites needed</div>
+    </div>
+    <div>
+      <div class="stat-num">1</div>
+      <div class="stat-label">Real thing you'll build</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem reveal">
+  <div class="section-label">The Problem</div>
+  <div class="problem-grid">
+    <div>
+      <h2 class="problem-headline">
+        The resources exist.<br>
+        The <em>confidence</em><br>doesn't.
+      </h2>
+    </div>
+    <div>
+      <p class="problem-body">
+        You've probably tried. A YouTube tutorial here, a freeCodeCamp module there.
+        Four minutes in, the terminology doesn't click, and you close the tab and tell yourself
+        "it's just not for me."
+      </p>
+      <div class="blockquote">
+        <p>"I missed the right time to start. Everyone else already knows this stuff."</p>
+        <cite>— Architecture junior, interview #5</cite>
+      </div>
+      <p class="problem-body">
+        That's not a content problem. That's a confidence problem.
+        And it's the only thing The Coding Club is designed to solve.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY IT WORKS -->
+<section class="why reveal">
+  <div class="section-label">Why This Works</div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-num">01</div>
+      <div class="why-title">60 minutes, no more</div>
+      <div class="why-desc">Hard time cap means zero open-ended commitment. You know exactly what you're signing up for — and it fits between classes.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">02</div>
+      <div class="why-title">No grades. No ranking.</div>
+      <div class="why-desc">There's no way to fail. No one's watching how fast you go. The only goal is that you leave with something working.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">03</div>
+      <div class="why-title">Built for non-CS students</div>
+      <div class="why-desc">No jargon. No assumed knowledge. The curriculum was built around what intimidated real VT students — not what CS professors think is "basic."</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT TO EXPECT -->
+<section class="expect reveal" id="what">
+  <div class="section-label">The 60-Minute Breakdown</div>
+  <div class="expect-row">
+    <div class="expect-time">0:00</div>
+    <div class="expect-content">
+      <div class="expect-title">Arrive. Grab food. No icebreakers.</div>
+      <div class="expect-desc">Show up as you are. There's no intro quiz. No "go around and say your major." Just settle in.</div>
+    </div>
+  </div>
+  <div class="expect-row">
+    <div class="expect-time">0:05</div>
+    <div class="expect-content">
+      <div class="expect-title">The only 5-minute explanation you'll ever need</div>
+      <div class="expect-desc">A tutor covers the single concept you need to start. Not a lecture — a launch pad.</div>
+    </div>
+  </div>
+  <div class="expect-row">
+    <div class="expect-time">0:10</div>
+    <div class="expect-content">
+      <div class="expect-title">You start building. Tutors are there if you get stuck.</div>
+      <div class="expect-desc">Hands on keys. Not watching someone else code. You write it. Tutors unblock you — they don't do it for you.</div>
+    </div>
+  </div>
+  <div class="expect-row">
+    <div class="expect-time">0:55</div>
+    <div class="expect-content">
+      <div class="expect-title">You leave with something working.</div>
+      <div class="expect-desc">It's small. It's real. You built it. That's the entire point.</div>
+    </div>
+  </div>
+  <div class="expect-row">
+    <div class="expect-time">1:00</div>
+    <div class="expect-content">
+      <div class="expect-title">Done. Go back to your life.</div>
+      <div class="expect-desc">No homework. No follow-up. Come back next month if you want — or don't. Zero pressure either way.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section class="signup reveal" id="signup">
+  <h2 class="signup-title">Reserve <em>your</em> spot.<br>Takes 10 seconds.</h2>
+  <p class="signup-sub">Drop your email. We'll send you the date, time, and room — that's it. No spam. No newsletter. Just one email.</p>
+
+  <div class="form-wrap" id="form-wrap">
+    <input type="email" id="email-input" placeholder="your@vt.edu" autocomplete="email">
+    <button type="button" onclick="handleSubmit()">Reserve spot</button>
+  </div>
+  <div class="form-note">Free. One session. No commitment beyond showing up.</div>
+  <div class="success-msg" id="success-msg">
+    You're in. We'll email you the details closer to the date. See you there.
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust reveal">
+  <div class="trust-item"><div class="trust-dot"></div>Virginia Tech students only</div>
+  <div class="trust-item"><div class="trust-dot"></div>Free, always</div>
+  <div class="trust-item"><div class="trust-dot"></div>Non-CS students first</div>
+  <div class="trust-item"><div class="trust-dot"></div>No spam, ever</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>The Coding Club · Virginia Tech · grante29@vt.edu</div>
+  <div>A student-run initiative · Not affiliated with VT CS Dept</div>
+</footer>
+
+<script>
+  // Cursor dot
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = (e.clientX - 3) + 'px';
+    cursor.style.top = (e.clientY - 3) + 'px';
+  });
+  document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
+  document.addEventListener('mouseenter', () => cursor.style.opacity = '1');
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => io.observe(r));
+
+  // Form submit
+  function handleSubmit() {
+    const input = document.getElementById('email-input');
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) {
+      input.style.borderBottom = '1px solid rgba(192,57,43,0.6)';
+      input.focus(); return;
+    }
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('success-msg').style.display = 'block';
+
+    // Log to console so you can track (replace with real backend/Mailchimp/Formspree)
+    console.log('Sign-up:', email, new Date().toISOString());
+  }
+
+  document.getElementById('email-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+</script>
+</body>
+</html>
